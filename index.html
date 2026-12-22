@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#15803d">
+<link rel="manifest" href="manifest.json">
+<title>Fechamento de Caixa</title>
+<style>
+:root{--green:#15803d;--dark:#171717;--gray:#6b7280;--line:#e5e7eb;--bg:#f4f5f4}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px system-ui,-apple-system,Segoe UI,sans-serif;color:#171717}
+header{background:#171717;color:white;padding:18px 16px;position:sticky;top:0;z-index:5}
+header .sub{font-size:12px;color:#cbd5e1;margin-top:3px}
+main{max-width:900px;margin:auto;padding:16px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+button,.btn{border:0;border-radius:12px;padding:11px 15px;font-weight:650;background:#e5e7eb;color:#171717;cursor:pointer}
+button.primary{background:var(--green);color:white}button.dark{background:#262626;color:white}button.danger{background:#fee2e2;color:#991b1b}
+button:disabled{opacity:.5;cursor:not-allowed}
+.card{background:white;border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 2px 8px #00000008}
+h2{font-size:17px;margin:0 0 14px}h3{font-size:14px;margin:0 0 10px;color:#374151}
+label{display:block;font-size:13px;font-weight:650;margin:10px 0 5px}
+input,select{width:100%;padding:11px;border:1px solid #d1d5db;border-radius:10px;background:white;font:inherit}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:560px){.grid{grid-template-columns:1fr}}
+fieldset{border:0;padding:0;margin:10px 0}legend{font-size:13px;font-weight:700;margin-bottom:7px}
+.choices{display:flex;gap:8px;flex-wrap:wrap}.choice{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:8px 11px;font-size:13px}
+.choice input{width:auto;margin:0;accent-color:var(--green)}
+.total{font-size:24px;font-weight:800;color:var(--green)}
+.muted{color:var(--gray);font-size:12px}.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:#4b5563;font-size:11px;text-transform:uppercase}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.item{border:1px solid var(--line);padding:12px;border-radius:12px;margin:8px 0}
+.hidden{display:none!important}.sectionno{color:var(--green);font-weight:800;margin-right:6px}
+.notice{background:#f0fdf4;border:1px solid #bbf7d0;padding:11px;border-radius:12px;font-size:13px}
+small{color:var(--gray)}
+</style>
+</head>
+<body>
+<header><div style="font-weight:800;letter-spacing:.02em">ADMINISTRAÇÃO · CONTROLE FINANCEIRO</div><div class="sub">RELATÓRIO DE FECHAMENTO DE CAIXA</div></header>
+<main>
+<div class="notice">Versão inicial instalável. Os dados ficam salvos neste aparelho/navegador. Para compartilhar com a equipe e sincronizar aparelhos, será necessário conectar um banco de dados online.</div>
+<nav style="margin-top:14px">
+<button class="primary" id="newBtn">＋ Novo fechamento</button><button id="historyBtn">▤ Histórico</button><button id="settingsBtn">⚙ Senha de edição</button>
+</nav>
+<section id="editor">
+<div class="card">
+<div class="row"><h2>Identificação do fechamento</h2><span class="muted" id="saveState">Novo</span></div>
+<div class="grid">
+<div><label>Data do fechamento</label><input id="date" type="date"></div>
+<div><label>Responsável</label><input id="responsible" value="Lara Cristiny Carvalho Silva"></div>
+</div>
+<label>Natureza do documento</label><input value="Consolidação dos registros do caixa" readonly>
+</div>
+<div class="card">
+<h2><span class="sectionno">01</span>Resumo financeiro</h2>
+<div class="grid">
+<div><label>Dinheiro (R$)</label><input id="cash" type="number" min="0" step=".01" value="0"></div>
+<div><label>Pix (R$)</label><input id="pix" type="number" min="0" step=".01" value="0"></div>
+<div><label>Cartão (R$)</label><input id="card" type="number" min="0" step=".01" value="0"></div>
+</div>
+<div class="row" style="margin-top:14px"><b>Total recebido identificado</b><span class="total" id="grandTotal">R$ 0,00</span></div>
+</div>
+<div class="card">
+<h2><span class="sectionno">02</span>Lançamentos registrados como pagos</h2>
+<div class="grid"><div><label>Cliente</label><input id="paidCustomer" placeholder="Nome do cliente"></div><div><label>Produto</label><select id="paidProduct"><option>Água</option><option>Botijão de gás</option><option>Kit de botijão</option></select></div><div><label>Quantidade</label><input id="paidQty" type="number" min="1" value="1"></div><div><label>Valor total (R$)</label><input id="paidValue" type="number" min="0" step=".01" placeholder="Valor da venda"></div></div>
+<fieldset><legend>Forma de pagamento</legend><div class="choices"><label class="choice"><input type="radio" name="paidMethod" value="Dinheiro" checked> Dinheiro</label><label class="choice"><input type="radio" name="paidMethod" value="Pix"> Pix</label><label class="choice"><input type="radio" name="paidMethod" value="Cartão"> Cartão</label></div></fieldset>
+<button class="primary" id="addPaid">Adicionar venda paga</button><div id="paidList"></div>
+</div>
+<div class="card">
+<h2><span class="sectionno">03</span>Vendas anotadas e pendentes</h2>
+<div class="grid"><div><label>Cliente</label><input id="pendingCustomer" placeholder="Nome do cliente"></div><div><label>Produto</label><select id="pendingProduct"><option>Água</option><option>Botijão de gás</option><option>Kit de botijão</option></select></div><div><label>Quantidade</label><input id="pendingQty" type="number" min="1" value="1"></div><div><label>Valor (R$) — opcional</label><input id="pendingValue" type="number" min="0" step=".01"></div></div>
+<fieldset><legend>Situação registrada</legend><div class="choices"><label class="choice"><input type="radio" name="pendingStatus" value="Anotado" checked> Anotado</label><label class="choice"><input type="radio" name="pendingStatus" value="Pix enviado; pagamento não recebido"> Pix enviado; pagamento não recebido</label><label class="choice"><input type="radio" name="pendingStatus" value="Sem retorno até o momento"> Sem retorno até o momento</label></div></fieldset>
+<button class="primary" id="addPending">Adicionar pendência</button><div id="pendingList"></div>
+</div>
+<div class="card">
+<h2><span class="sectionno">04</span>Quantitativo de produtos</h2>
+<div class="grid"><div><label>Águas (quantidade)</label><input id="waterCount" type="number" min="0" value="0"></div><div><label>Botijões de gás (quantidade)</label><input id="gasCount" type="number" min="0" value="0"></div><div><label>Kits de botijão (quantidade)</label><input id="kitCount" type="number" min="0" value="0"></div></div>
+</div>
+<div class="card">
+<h2><span class="sectionno">05</span>Controle de botijões de gás</h2>
+<div class="grid"><div><label>Botijões vazios (quantidade)</label><input id="emptyCyl" type="number" min="0" value="0"></div><div><label>Botijões vendidos no dia (quantidade)</label><input id="soldCyl" type="number" min="0" value="0"></div><div><label>Total de botijões (quantidade)</label><input id="totalCyl" type="number" min="0" value="0"></div></div>
+</div>
+<div class="card">
+<h2><span class="sectionno">07</span>Empréstimos</h2>
+<div class="grid"><div><label>Item emprestado</label><select id="loanItem"><option>Botijão de gás</option><option>Galão de água</option></select></div><div><label>Quantidade</label><input id="loanQty" type="number" min="1" value="1"></div><div><label>Pessoa que recebeu</label><input id="loanPerson" placeholder="Nome"></div><div><label>Data do empréstimo</label><input id="loanDate" type="date"></div></div>
+<button class="primary" id="addLoan">Adicionar empréstimo</button><div id="loanList"></div>
+</div>
+<div class="actions"><button class="primary" id="saveBtn">Salvar fechamento</button><button class="dark" id="clearBtn">Limpar formulário</button></div>
+</section>
+<section id="history" class="hidden"><div class="card"><h2>Histórico de fechamentos</h2><label>Buscar por data</label><input id="searchDate" type="date"><div id="historyList"></div></div></section>
+<section id="settings" class="hidden"><div class="card"><h2>Senha de edição</h2><p class="muted">Defina uma senha exclusiva para autorizar alterações e exclusões neste aparelho.</p><label>Nova senha</label><input id="newPassword" type="password" autocomplete="new-password"><label>Confirmar senha</label><input id="confirmPassword" type="password" autocomplete="new-password"><button class="primary" id="setPassword">Salvar senha</button><p class="muted">A senha é armazenada localmente neste aparelho. Esta versão inicial não oferece autenticação corporativa nem sincronização entre dispositivos.</p></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id), money=n=>(Number(n)||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+let current={paid:[],pending:[],loans:[]}, editingId=null;
+const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
+$('date').value=today();$('loanDate').value=today();
+function show(which){['editor','history','settings'].forEach(x=>$(x).classList.toggle('hidden',x!==which)); if(which==='history')renderHistory()}
+$('newBtn').onclick=()=>{reset();show('editor')};$('historyBtn').onclick=()=>show('history');$('settingsBtn').onclick=()=>show('settings');
+function total(){let n=['cash','pix','card'].reduce((s,id)=>s+(Number($(id).value)||0),0);$('grandTotal').textContent=money(n)}
+['cash','pix','card'].forEach(id=>$(id).addEventListener('input',total));total();
+function addRow(kind){let isPaid=kind==='paid',prefix=isPaid?'paid':'pending',customer=$(prefix+'Customer').value.trim(),product=$(prefix+'Product').value,qty=Number($(prefix+'Qty').value)||0,value=Number($(prefix+'Value').value)||0;if(!customer||qty<1){alert('Informe o cliente e uma quantidade válida.');return}let obj={customer,product,qty,value};if(isPaid)obj.method=document.querySelector('input[name=paidMethod]:checked').value;else obj.status=document.querySelector('input[name=pendingStatus]:checked').value;current[kind].push(obj);$(prefix+'Customer').value='';$(prefix+'Qty').value=1;$(prefix+'Value').value='';renderRows(kind)}
+$('addPaid').onclick=()=>addRow('paid');$('addPending').onclick=()=>addRow('pending');
+function renderRows(kind){let arr=current[kind],target=$(kind+'List');target.innerHTML=arr.map((x,i)=>`<div class="item"><div class="row"><b>${esc(x.customer)} · ${x.qty} × ${esc(x.product)}</b><button class="danger" data-kind="${kind}" data-i="${i}">Remover</button></div><small>${kind==='paid'?esc(x.method)+' · '+money(x.value):esc(x.status)+' · '+money(x.value)}</small></div>`).join('');target.querySelectorAll('button').forEach(b=>b.onclick=()=>{arr.splice(+b.dataset.i,1);renderRows(kind)})}
+$('addLoan').onclick=()=>{let person=$('loanPerson').value.trim(),qty=Number($('loanQty').value)||0;if(!person||qty<1){alert('Informe a pessoa e uma quantidade válida.');return}current.loans.push({item:$('loanItem').value,qty,person,date:$('loanDate').value});$('loanPerson').value='';renderLoans()};
+function renderLoans(){$('loanList').innerHTML=current.loans.map((x,i)=>`<div class="item"><div class="row"><b>${x.qty} × ${esc(x.item)} — ${esc(x.person)}</b><button class="danger" data-i="${i}">Remover</button></div><small>${x.date||'Data não informada'}</small></div>`).join('');$('loanList').querySelectorAll('button').forEach(b=>b.onclick=()=>{current.loans.splice(+b.dataset.i,1);renderLoans()})}
+function data(){return {id:editingId||String(Date.now()),date:$('date').value,responsible:$('responsible').value,cash:+$('cash').value||0,pix:+$('pix').value||0,card:+$('card').value||0,paid:current.paid,pending:current.pending,waterCount:+$('waterCount').value||0,gasCount:+$('gasCount').value||0,kitCount:+$('kitCount').value||0,emptyCyl:+$('emptyCyl').value||0,soldCyl:+$('soldCyl').value||0,totalCyl:+$('totalCyl').value||0,loans:current.loans,updatedAt:new Date().toISOString()}}
+$('saveBtn').onclick=()=>{let d=data();if(!d.date){alert('Informe a data.');return}let all=JSON.parse(localStorage.getItem('closings')||'[]'),i=all.findIndex(x=>x.id===d.id);if(i>=0)all[i]=d;else all.push(d);all.sort((a,b)=>b.date.localeCompare(a.date));localStorage.setItem('closings',JSON.stringify(all));editingId=d.id;$('saveState').textContent='Salvo';alert('Fechamento salvo neste aparelho.');renderHistory()};
+function reset(){editingId=null;current={paid:[],pending:[],loans:[]};['cash','pix','card','waterCount','gasCount','kitCount','emptyCyl','soldCyl','totalCyl'].forEach(id=>$(id).value=0);$('date').value=today();$('responsible').value='Lara Cristiny Carvalho Silva';$('saveState').textContent='Novo';renderRows('paid');renderRows('pending');renderLoans();total()}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderHistory(){let all=JSON.parse(localStorage.getItem('closings')||'[]'),q=$('searchDate').value;if(q)all=all.filter(x=>x.date===q);$('historyList').innerHTML=all.length?all.map(x=>`<div class="item"><div class="row"><div><b>${new Date(x.date+'T12:00:00').toLocaleDateString('pt-BR')}</b><div class="muted">${esc(x.responsible||'')}</div></div><b style="color:var(--green)">${money(x.cash+x.pix+x.card)}</b></div><div class="actions"><button data-open="${x.id}" class="primary">Abrir</button><button data-delete="${x.id}" class="danger">Excluir</button></div></div>`).join(''):'<p class="muted">Nenhum fechamento encontrado.</p>';$('historyList').querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>authorize(()=>load(b.dataset.open)));$('historyList').querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>authorize(()=>{if(confirm('Excluir este fechamento?')){let a=JSON.parse(localStorage.getItem('closings')||'[]').filter(x=>x.id!==b.dataset.delete);localStorage.setItem('closings',JSON.stringify(a));renderHistory()}}))}
+$('searchDate').oninput=renderHistory;
+function authorize(fn){let p=localStorage.getItem('editPassword');if(!p){alert('Configure primeiro a senha de edição na opção “Senha de edição”.');show('settings');return}let v=prompt('Digite a senha para autorizar a alteração:');if(v===p)fn();else alert('Senha incorreta.')}
+function load(id){let x=JSON.parse(localStorage.getItem('closings')||'[]').find(z=>z.id===id);if(!x)return;editingId=x.id;current={paid:x.paid||[],pending:x.pending||[],loans:x.loans||[]};$('date').value=x.date;$('responsible').value=x.responsible||'';['cash','pix','card','waterCount','gasCount','kitCount','emptyCyl','soldCyl','totalCyl'].forEach(k=>$(k).value=x[k]||0);renderRows('paid');renderRows('pending');renderLoans();total();$('saveState').textContent='Editando';show('editor')}
+$('setPassword').onclick=()=>{let a=$('newPassword').value,b=$('confirmPassword').value;if(a.length<6){alert('Use pelo menos 6 caracteres.');return}if(a!==b){alert('As senhas não conferem.');return}localStorage.setItem('editPassword',a);$('newPassword').value=$('confirmPassword').value='';alert('Senha de edição configurada neste aparelho.')};
+$('clearBtn').onclick=()=>{if(confirm('Limpar os dados deste formulário?'))reset()};
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js'));
+</script>
+</body></html>
